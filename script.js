@@ -165,6 +165,8 @@ function select(piece, moveFocus = false) {
     if (match) shown++;
   });
 
+  updateToggles();
+
   title.textContent = piece.heading;
   countLabel.textContent = plural(shown);
 }
@@ -183,5 +185,44 @@ const topnav = document.querySelector(".topnav");
 window.addEventListener("scroll", () => {
   topnav.classList.toggle("scrolled", window.scrollY > 12.5);
 });
+
+// ---------- Collapsible project descriptions ----------
+projects.forEach((proj) => {
+  const desc = proj.querySelector(".desc");
+  if (!desc) return;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "more";
+  btn.hidden = true;
+  btn.setAttribute("aria-expanded", "false");
+  btn.innerHTML = '<span class="more-label">Read more</span> <i class="fa fa-chevron-down" aria-hidden="true"></i>';
+  desc.after(btn);
+
+  btn.addEventListener("click", () => {
+    const open = desc.classList.toggle("open");
+    desc.style.maxHeight = open ? desc.scrollHeight + "px" : "";
+    btn.setAttribute("aria-expanded", open);
+    btn.querySelector(".more-label").textContent = open ? "Show less" : "Read more";
+  });
+});
+
+// Only show the fade and arrow on descriptions that are long enough to need them.
+function updateToggles() {
+  projects.forEach((proj) => {
+    if (proj.hidden) return;
+    const desc = proj.querySelector(".desc");
+    const btn = proj.querySelector(".more");
+    if (!desc || !btn) return;
+    desc.style.maxHeight = "";
+    desc.classList.remove("collapsible");
+    const needsToggle = desc.scrollHeight > parseFloat(getComputedStyle(desc).lineHeight) * 2.2;
+    desc.classList.toggle("collapsible", needsToggle);
+    btn.hidden = !needsToggle;
+    if (needsToggle && desc.classList.contains("open")) desc.style.maxHeight = desc.scrollHeight + "px";
+  });
+}
+updateToggles();
+window.addEventListener("load", updateToggles);
+window.addEventListener("resize", updateToggles);
 
 window.matchMedia("(max-width: 860px)").addEventListener("change", () => location.reload());
