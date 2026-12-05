@@ -1,34 +1,34 @@
 :root {
-  --page-bg: #181818;
-  --surface: #f5f2e9;
-  --card: #fffdf7;
-  --ink: #171717;
-  --muted: #68665e;
-  --line: rgba(23, 23, 23, 0.13);
+  --page-bg: #1d1024;
+  --surface: #1d1024;
+  --card: #22132a;
+  --ink: #fffdf7;
+  --muted: #ebe8df;
+  --line: rgba(223, 223, 223, 0.13);
 
   /* Brand red: top bar, link buttons, resume button, submit button */
-  --nav: #993c1d;
-  --nav-hover: #7c3016;
+  --nav: #40214d;
+  --nav-hover: #40214d;
   --on-nav: #fff;
 
   /* One colour per discipline. Change them here and the whole site follows. */
-  --s: #b5d4f4;
-  --s-ink: #0c447c;
-  --e: #fac775;
-  --e-ink: #633806;
-  --m: #f5c4b3;
-  --m-ink: #712b13;
-  --a: #cecbf6;
-  --a-ink: #3c3489;
+  --s: #efb7a6;
+  --s-ink: #1d1024;
+  --e: #793b74;
+  --e-ink: #fffdf7;
+  --m: #e4d3eb;
+  --m-ink: #1d1024;
+  --a: #40214d;
+  --a-ink: #fffdf7;
   --pink: #f4c0d1;
 
   /* Darker shade of each piece, used for the selected-piece border */
-  --s-edge: #185fa5;
-  --e-edge: #854f0b;
-  --m-edge: #993c1d;
-  --a-edge: #534ab7;
+  --s-edge: #db876e;
+  --e-edge: #4b2548;
+  --m-edge: #9350af;
+  --a-edge: #24122b;
 
-  --surface-2: #ebe7dc;
+  --surface-2: #25122f;
 }
 
 .software {
@@ -186,7 +186,7 @@ a {
   font-family: Fraunces, system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: clamp(3.4rem, 13vw, 9.5rem);
   line-height: 0.9;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.03em;
   font-weight: 750;
 }
 
@@ -272,7 +272,7 @@ a {
 .piece {
   cursor: pointer;
   outline: none;
-  opacity: 0.62;
+  opacity: 1; /* Change opacity to get pieces to be darker when not selected */
   transform-box: fill-box;
   transform-origin: center;
   transition: transform 240ms cubic-bezier(0.3, 1.5, 0.5, 1), opacity 200ms ease, filter 200ms ease;
@@ -402,6 +402,20 @@ a {
   background: #fff;
 }
 
+/* Portrait GIF: keep its natural tall shape instead of cropping it to 16:10 */
+.proj img.portrait {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 520px;
+  aspect-ratio: auto;
+  object-fit: contain;
+  object-position: center;
+}
+.proj.has-portrait { grid-template-columns: minmax(0, 260px) minmax(0, 1fr); }
+@media (max-width: 560px) { .proj.has-portrait { grid-template-columns: minmax(0, 1fr); } }
+
+
 .title {
   margin: 0;
   font-family: Fraunces, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -489,7 +503,7 @@ a {
   font-family: Fraunces, system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: clamp(2.6rem, 6vw, 5rem);
   line-height: 0.95;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.02em;
 }
 
 .contact-line {
