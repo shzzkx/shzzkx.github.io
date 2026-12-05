@@ -387,6 +387,10 @@ a {
   background: var(--card);
 }
 
+.gallery img.left {
+  object-position: left;
+}
+
 /* Portrait GIFs keep their natural shape: never cropped, no blank space */
 .proj img.portrait { object-fit: contain; }
 .gallery img.portrait { flex-shrink: 0; }
