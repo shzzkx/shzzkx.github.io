@@ -1,34 +1,30 @@
+/* Retro teal */
 :root {
-  --page-bg: #1d1024;
-  --surface: #1d1024;
-  --card: #22132a;
-  --ink: #fffdf7;
-  --muted: #ebe8df;
-  --line: rgba(223, 223, 223, 0.13);
+  --surface: #f6f3dc;
+  --surface-2: #ece8c8;
+  --card: #fcfaee;
+  --ink: #2b2118;
+  --muted: #6a5b49;
+  --line: rgba(43, 33, 24, 0.15);
 
-  /* Brand red: top bar, link buttons, resume button, submit button */
-  --nav: #40214d;
-  --nav-hover: #40214d;
-  --on-nav: #fff;
+  --nav: #503d2d;
+  --nav-hover: #3e2e21;
+  --on-nav: #ffffff;
 
-  /* One colour per discipline. Change them here and the whole site follows. */
-  --s: #efb7a6;
-  --s-ink: #1d1024;
-  --e: #793b74;
-  --e-ink: #fffdf7;
-  --m: #e4d3eb;
-  --m-ink: #1d1024;
-  --a: #40214d;
-  --a-ink: #fffdf7;
-  --pink: #f4c0d1;
+  --s: #1f9295;
+  --s-ink: #1e1208;
+  --e: #e3ad43;
+  --e-ink: #1e1208;
+  --m: #cc4618;
+  --m-ink: #ffffff;
+  --a: #503d2d;
+  --a-ink: #f6f3dc;
+  --pink: #e6e0b4;
 
-  /* Darker shade of each piece, used for the selected-piece border */
-  --s-edge: #db876e;
-  --e-edge: #4b2548;
-  --m-edge: #9350af;
-  --a-edge: #24122b;
-
-  --surface-2: #25122f;
+  --s-edge: #0f5c5e;
+  --e-edge: #9a6b10;
+  --m-edge: #8a2f0e;
+  --a-edge: #2a1f16;
 }
 
 .software {
