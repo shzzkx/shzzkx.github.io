@@ -413,9 +413,6 @@ a {
 .proj .desc { max-width: 72ch; }
 
 @media (max-width: 560px) {
-  .gallery { flex-direction: column; align-items: stretch; }
-  .gallery img { height: auto; width: 100%; aspect-ratio: 16 / 10; }
-  .gallery img.portrait { width: auto; max-width: 100%; max-height: 420px; aspect-ratio: auto; align-self: flex-start; }
   .info > .tech { grid-column: 1 / -1; margin-top: 0; }
   .tech::before { display: none; }
   /*.info > .tech { grid-column: 1 / -1; text-align: left; margin-top: 0; } */
@@ -669,22 +666,20 @@ a {
     border-radius: 16px;
   }
 
-  .workbench {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .puzzle-nav {
-    width: min(240px, 100%);
-    margin: 0 auto;
-  }
-
+    .workbench { display: block; padding: 0 0 32px; }
+  .puzzle-nav { display: contents; }
   #nav {
-    position: static;
+    position: sticky;
+    top: 70px;
+    z-index: 20;
+    width: calc(100% - 24px);
+    margin: 0 12px;
+    height: auto;
+    background: var(--surface);
   }
-
-  .puzzle-nav {
-    width: 100%;
-  }
+  .results { padding: 20px clamp(20px, 5vw, 60px) 0; }
+  .piece-label { font-size: 15px; } /*Change this to make text inside pieces bigger/smaller on mobile*/
+  .piece-count { font-size: 13px; }
 
   .piece:hover {
     transform: translateY(-4px);
@@ -734,6 +729,8 @@ a {
     top: 6%;
   }
 
+  #nav { top: 60px; }
+
   .contact {
     grid-template-columns: 1fr;
     border-radius: 0;
@@ -754,3 +751,82 @@ a {
 
   .desc.collapsible, .more i { transition: none; }
 }
+
+/* Phones: images are never cropped, and a project's images swipe sideways in one row */
+@media (max-width: 700px) {
+  .gallery {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    max-width: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .gallery::-webkit-scrollbar { display: none; }
+
+  .gallery img {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 88%;
+    height: auto;
+    max-height: 240px;
+    aspect-ratio: auto;
+    object-fit: contain;
+    scroll-snap-align: start;
+  }
+
+  .proj > img:not(.icon-img) {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 260px;
+    aspect-ratio: auto;
+    object-fit: contain;
+  }
+}
+
+/* Swipe hints: hidden by default, shown on phones */
+.gallery-wrap { position: relative; max-width: 100%; min-width: 0; }
+.gal-arrow { display: none; }
+
+@media (max-width: 700px) {
+  .gal-arrow {
+    display: flex;
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    width: 28px;
+    height: 28px;
+    margin-top: -14px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-size: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+  }
+  .gal-arrow.left { left: 6px; }
+  .gal-arrow.right { right: 6px; }
+  .gal-arrow.show { opacity: 0.85; }
+  .gal-arrow.right.show { animation: nudge 1.8s ease-in-out 3; }
+}
+
+@keyframes nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gal-arrow { animation: none !important; transition: none; }
+}
+
+/*
+To make the arrows more or less visible, change the 0.85 opacity, 
+or the 28px size, in the .gal-arrow rules.
+*/

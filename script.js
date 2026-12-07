@@ -83,10 +83,9 @@ const pieces = [
 ];
 
 const horizontal = window.matchMedia("(max-width: 860px)").matches;
-const W = horizontal ? 140 : 220;
-const H = horizontal ? 90 : 110;
+const W = horizontal ? Math.floor((document.querySelector(".workbench").clientWidth - 24) / pieces.length) : 220;const H = horizontal ? 96 : 110;
 nav.setAttribute("viewBox", horizontal
-  ? `-4 -4 ${W * pieces.length + 8} ${H + 8}`
+  ? `0 -12 ${W * pieces.length} ${H + 16}`
   : `-4 -4 ${W + 8} ${H * pieces.length + 8}`);
 nav.setAttribute("aria-orientation", horizontal ? "horizontal" : "vertical");
 
@@ -110,16 +109,16 @@ pieces.forEach((piece, i) => {
     "aria-selected": "false",
   });
 
-  const d = piecePath(x, y, W, H, ...e);
+  const d = piecePath(x, y, W, H, ...e, horizontal ? 0.5 : undefined);
   const body = el("path", { d });
   body.style.fill = piece.fill;
   const ring = el("path", { d, class: "ring" });
   ring.style.stroke = piece.border;
 
-  const name = el("text", { x: x + W / 2, y: y + H / 2 - 2, "text-anchor": "middle", class: "piece-label" });
+  const name = el("text", { x: x + W / 2, y: y + H / 2 - (horizontal ? 1 : 2), "text-anchor": "middle", class: "piece-label" });
   name.textContent = piece.label;
   name.style.fill = piece.ink;
-  const count = el("text", { x: x + W / 2, y: y + H / 2 + 20, "text-anchor": "middle", class: "piece-count" });
+    const count = el("text", { x: x + W / 2, y: y + H / 2 + (horizontal ? 13 : 20), "text-anchor": "middle", class: "piece-count" });
   count.textContent = plural(projects.filter((p) => matches(p, piece.key)).length);
   count.style.fill = piece.ink;
 
@@ -166,6 +165,7 @@ function select(piece, moveFocus = false) {
   });
 
   updateToggles();
+  document.dispatchEvent(new Event("projects-changed"));
 
   title.textContent = piece.heading;
   countLabel.textContent = plural(shown);
@@ -226,3 +226,31 @@ window.addEventListener("load", updateToggles);
 window.addEventListener("resize", updateToggles);
 
 window.matchMedia("(max-width: 860px)").addEventListener("change", () => location.reload());
+
+// ---------- Swipe hints for image rows on phones ----------
+document.querySelectorAll(".gallery").forEach((gallery) => {
+  const wrap = document.createElement("div");
+  wrap.className = "gallery-wrap";
+  gallery.before(wrap);
+  wrap.appendChild(gallery);
+
+  const left = document.createElement("span");
+  left.className = "gal-arrow left";
+  left.innerHTML = '<i class="fa fa-chevron-left" aria-hidden="true"></i>';
+  const right = document.createElement("span");
+  right.className = "gal-arrow right";
+  right.innerHTML = '<i class="fa fa-chevron-right" aria-hidden="true"></i>';
+  wrap.append(left, right);
+
+  const update = () => {
+    const max = gallery.scrollWidth - gallery.clientWidth;
+    left.classList.toggle("show", gallery.scrollLeft > 4);
+    right.classList.toggle("show", max > 4 && gallery.scrollLeft < max - 4);
+  };
+  gallery.addEventListener("scroll", update, { passive: true });
+  gallery.querySelectorAll("img").forEach((img) => img.addEventListener("load", update));
+  window.addEventListener("resize", update);
+  window.addEventListener("load", update);
+  document.addEventListener("projects-changed", update);
+  update();
+});
