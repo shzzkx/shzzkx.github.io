@@ -31,42 +31,6 @@ function piecePath(x, y, w, h, top, right, bottom, left, k = Math.min(w, h) / 10
   );
 }
 
-// ---------- Header: scattered pieces ----------
-// Pattern for tabs/sockets between neighbouring cells so shared edges always match.
-const hv = (r, c) => ((r * 2 + c * 3 + r * c) % 2 ? 1 : -1);
-const vv = (r, c) => ((r * 3 + c * 2 + r * c + 1) % 2 ? 1 : -1);
-
-function scatter(svgId, cells) {
-  const svg = document.getElementById(svgId);
-  const size = 56;
-  cells.forEach(([r, c, color]) => {
-    const path = el("path", {
-      d: piecePath(c * size, r * size, size, size, -vv(r - 1, c), hv(r, c), vv(r, c), -hv(r, c - 1)),
-      stroke: "var(--card)",
-      "stroke-width": 3,
-      "stroke-linejoin": "round",
-    });
-    path.style.fill = color;
-    svg.appendChild(path);
-  });
-}
-
-scatter("cluster-left", [
-  [0, 0, "var(--s)"],
-  [1, 1, "var(--m)"],
-  [2, 0, "var(--e)"],
-  [3, 1, "var(--e)"],
-]);
-
-scatter("cluster-right", [
-  [0, 2, "var(--s)"],
-  [1, 1, "var(--m)"],
-  [2, 1, "var(--pink)"],
-  [2, 2, "var(--e)"],
-  [3, 0, "var(--e)"],
-  [3, 1, "var(--s)"],
-]);
-
 // ---------- Puzzle nav (vertical column) ----------
 const projects = Array.from(document.querySelectorAll(".proj"));
 const nav = document.getElementById("nav");

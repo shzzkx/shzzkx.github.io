@@ -1,0 +1,76 @@
+.hero {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: center;
+  background: var(--card);
+}
+
+.hero-text {
+  position: relative;
+  z-index: 1;
+  padding: 48px 0 48px clamp(24px, 6vw, 90px);
+}
+
+.hero .name {
+  margin: 0 0 24px;
+  text-align: left;
+  font-size: clamp(3.5rem, 9vw, 8rem);
+}
+
+.hero-role {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.hero-blurb {
+  max-width: 42ch;
+  margin: 0 0 24px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.hero .resume-btn {
+  display: inline-block;
+}
+
+#puzzle {
+  display: block;
+  justify-self: end;
+  width: 100%;
+  max-width: 640px;
+  overflow: visible; /* lets the background bleed to the hero's edges */
+}
+
+.board-cell {
+  fill: var(--surface-2);
+  stroke: var(--card);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-text {
+    padding: 48px 24px 16px;
+    text-align: center;
+  }
+
+  .hero .name {
+    text-align: center;
+  }
+
+  .hero-blurb {
+    margin-inline: auto;
+  }
+
+  #puzzle {
+    justify-self: center;
+    overflow: hidden;
+  }
+}
