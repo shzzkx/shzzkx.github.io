@@ -25,22 +25,41 @@
       angle: -22,                    // Hobbies tilt
       label: { x: 12, y: -20, gap: 16, lines: 12, size: 18, hintSize: 10, hint: ["drag me into", "place!"],
         titleX: -12,                // extra shift for the title only
-        placed: { x: 1, y: 0 } },  // title offset once the piece is in its slot
-      note: "a short note here", text: "Placeholder: what I do for fun and why I enjoy it.", photos: photos() },
+        placed: { x: 1, y: 0 }
+      },  // title offset once the piece is in its slot
+      /*For copy, smaller top = higher, smaller left = more to the left */
+      copy: {
+        top: "50%", left: "50%", width: "46%",              // moves/resizes title and body together
+        title: { x: 0, y: -29, size: "clamp(1.4rem, 2.8vw, 2.4rem)" },
+        body:  { x: 15, y: -29, size: "clamp(0.8rem, 1.2vw, 1rem)", width: "95%" },
+      },
+      note: "a short note here", text: "Outside of engineering, I enjoy reading novels, especially modern classics. I also bike and play soccer in the summer.", photos: photos() },
     { key: "art", name: "Art", at: [3, 4], sides: [1, -1, -1, 1], color: "var(--e)",
       start: { x: -0.8, y: -0.7 },   // Art position: change x (left/right) and y (up/down)
       angle: 16,                     // Art tilt
       label: { x: -12, y: -15, gap: 16, lines: 12, size: 18, hintSize: 10, hint: ["drag me into", "place!"],
         titleX: 0,
-        placed: { x: 2, y: 10 } },
-      note: "a short note here", text: "Placeholder: what I make and what inspires it.", photos: photos() },
+        placed: { x: 2, y: 10 }
+      },
+      copy: {
+        top: "50%", left: "50%", width: "46%",              // moves/resizes title and body together
+        title: { x: 0, y: -25, size: "clamp(1.4rem, 2.8vw, 2.4rem)" },
+        body:  { x: 0, y: -25, size: "clamp(0.8rem, 1.2vw, 1rem)", width: "100%" },
+      },
+      note: "some art I've made", text: "I like making pipe cleaner flowers, drawing, and building structures from popsicle sticks.", photos: photos() },
     { key: "mentoring", name: "Mentoring", at: [4, 2], sides: [1, 1, -1, 1], color: "var(--m)",
       start: { x: -0.9, y: 0.25 },  // Mentoring position: change x (left/right) and y (up/down)
       angle: -11,                    // Mentoring tilt
       label: { x: 0, y: -16, gap: 16, lines: 12, size: 17, hintSize: 10, hint: ["drag me into", "place!"],
         titleX: 0,
-        placed: { x: 0, y: 10 } },
-      note: "a short note here", text: "Placeholder: who I mentor and what I've learned from it.", photos: photos() },
+        placed: { x: 0, y: 10 }
+      },
+      copy: {
+        top: "50%", left: "50%", width: "46%",              // moves/resizes title and body together
+        title: { x: 0, y: -38, size: "clamp(1.4rem, 2.8vw, 2.4rem)" },
+        body:  { x: 0, y: -35, size: "clamp(0.8rem, 1.2vw, 1rem)", width: "100%" },
+      },
+      note: "a short note here", text: "I've mentored FIRST LEGO League robotics teams for the last two years. It's very fun to help students start on the same journey I'm now on myself.", photos: photos() },
   ];
 
   // ---------- Jigsaw shapes ----------
@@ -362,6 +381,63 @@
     };
   };
 
+  // ---------- Text wraps around the piece's holes ----------
+  const HOLE_DEPTH = 13;  // how far a hole's centre sits inside the piece edge
+  const HOLE_R = 15;      // hole radius, in piece units (a piece is 100 wide)
+  const HOLE_GAP = 5;     // breathing room between text and hole: raise it to push text further away
+
+  const wrapCopy = (p) => {
+    const body = big.querySelector(".topic-copy p");
+    if (!body) return;
+    body.querySelectorAll(".wrap-float").forEach((f) => f.remove());
+    body.style.paddingTop = "0px";
+    body.style.fontSize = p.copy.body.size;
+
+    // Work out each hole's centre on screen
+    const art = big.querySelector("svg").getBoundingClientRect();
+    const k = art.width / 156;                       // screen pixels per piece unit
+    const left = art.left + 28 * k;
+    const top = art.top + 28 * k;
+    const R = (HOLE_R + HOLE_GAP) * k;
+    const D = HOLE_DEPTH * k;
+    const centres = {
+      top: [left + 50 * k, top + D],
+      right: [left + 100 * k - D, top + 50 * k],
+      bottom: [left + 50 * k, top + 100 * k - D],
+      left: [left + D, top + 50 * k],
+    };
+    const has = (i) => p.sides[i] === -1;            // sides = [top, right, bottom, left]
+
+    // A hole at the top pushes the text down
+    if (has(0)) {
+      const gap = centres.top[1] + R - body.getBoundingClientRect().top;
+      if (gap > 0) body.style.paddingTop = `${gap}px`;
+    }
+
+    // Holes at the sides: the text flows around a circle
+    const b = body.getBoundingClientRect();
+    const textTop = b.top + parseFloat(body.style.paddingTop);
+    [[3, "left"], [1, "right"]].forEach(([i, dir]) => {
+      if (!has(i)) return;
+      const [X, Y] = centres[dir];
+      if (Y + R < textTop || Y - R > b.bottom + 60) return;
+      const edge = dir === "left" ? X + R - b.left : b.right - (X - R);
+      const w = Math.min(b.width, edge);
+      if (w <= 0) return;
+      const y0 = Math.max(0, Y - R - textTop);
+      const h = Y + R - textTop - y0;
+      const cx = X - (dir === "left" ? b.left : b.right - w);
+      const float = document.createElement("span");
+      float.className = "wrap-float";
+      float.style.cssText = `display:block;float:${dir};width:${w}px;height:${h}px;margin-top:${y0}px;` +
+        `shape-outside:circle(${R}px at ${cx}px ${Y - textTop - y0}px) border-box;`;
+      body.prepend(float);
+    });
+
+  };
+  window.addEventListener("resize", () => current && wrapCopy(current));
+  if (document.fonts) document.fonts.ready.then(() => current && wrapCopy(current));
+
   const showTopic = (p) => {
     const measure = fromSlot(p);
     current = p;
@@ -370,9 +446,23 @@
     big.querySelector("path").style.fill = p.fill;
     big.querySelector("h2").textContent = p.name;
     big.querySelector("p").textContent = p.text;
+    const box = big.querySelector(".topic-copy");
+    const title = big.querySelector("h2");
+    const body = big.querySelector("p");
+    const { copy } = p;
+    box.style.top = copy.top;
+    box.style.left = copy.left;
+    box.style.width = copy.width;
+    title.style.fontSize = copy.title.size;
+    title.style.transform = `translate(${copy.title.x}px, ${copy.title.y}px)`;
+    body.style.fontSize = copy.body.size;
+    body.style.width = copy.body.width;
+    body.style.marginInline = "auto";
+    body.style.transform = `translate(${copy.body.x}px, ${copy.body.y}px)`;
     buildStack(p);
     topic.hidden = false;
     hero.classList.add("viewing");
+    wrapCopy(p);
     big.animate([{ transform: measure() }, { transform: "none" }], { duration: time(600), easing: "cubic-bezier(.3,.9,.3,1)" });
     [bg, media, back].forEach((n) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: time(500) }));
     back.focus({ preventScroll: true });
