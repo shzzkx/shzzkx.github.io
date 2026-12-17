@@ -23,17 +23,23 @@
     { key: "hobbies", name: "Hobbies", at: [2, 1], sides: [1, 1, -1, -1], color: "var(--s)",
       start: { x: -0.95, y: -0.15 },  // Hobbies position: change x (left/right) and y (up/down)
       angle: -22,                    // Hobbies tilt
-      label: { x: 10, y: -4, gap: 14, lines: 10, size: 16 },   // Text placement
+      label: { x: 12, y: -20, gap: 16, lines: 12, size: 18, hintSize: 10, hint: ["drag me into", "place!"],
+        titleX: -12,                // extra shift for the title only
+        placed: { x: 1, y: 0 } },  // title offset once the piece is in its slot
       note: "a short note here", text: "Placeholder: what I do for fun and why I enjoy it.", photos: photos() },
     { key: "art", name: "Art", at: [3, 4], sides: [1, -1, -1, 1], color: "var(--e)",
       start: { x: -0.8, y: -0.7 },   // Art position: change x (left/right) and y (up/down)
       angle: 16,                     // Art tilt
-      label: { x: -10, y: -4, gap: 14, lines: 10, size: 16 },  // Text placement
+      label: { x: -12, y: -15, gap: 16, lines: 12, size: 18, hintSize: 10, hint: ["drag me into", "place!"],
+        titleX: 0,
+        placed: { x: 2, y: 10 } },
       note: "a short note here", text: "Placeholder: what I make and what inspires it.", photos: photos() },
     { key: "mentoring", name: "Mentoring", at: [4, 2], sides: [1, 1, -1, 1], color: "var(--m)",
       start: { x: -0.9, y: 0.25 },  // Mentoring position: change x (left/right) and y (up/down)
       angle: -11,                    // Mentoring tilt
-      label: { x: 0, y: -4, gap: 14, lines: 10, size: 16 },    // Text placement
+      label: { x: 0, y: -16, gap: 16, lines: 12, size: 17, hintSize: 10, hint: ["drag me into", "place!"],
+        titleX: 0,
+        placed: { x: 0, y: 10 } },
       note: "a short note here", text: "Placeholder: who I mentor and what I've learned from it.", photos: photos() },
   ];
 
@@ -164,6 +170,8 @@
     p.placed = on;
     p.group.classList.toggle("placed", on);
     p.group.setAttribute("aria-label", on ? `Open ${p.name}` : `${p.name} puzzle piece`);
+    const { x, y } = p.label.placed;
+    p.title.setAttribute("transform", on ? `translate(${x} ${y})` : "");
     move(p, on ? 0 : p.start.x * CELL, on ? 0 : p.start.y * CELL);
     save();
   };
@@ -208,19 +216,18 @@
     const shape = el("path", { d: p.d });
     shape.style.fill = p.fill;
     // Text position comes from each piece's "label" settings in PIECES
-    const { x, y, gap, lines, size } = p.label;
-    const line = (words, dy, cls) => {
-      const t = el("text", { x: p.cx + x, y: p.cy + dy, class: cls });
+    const { x, y, gap, lines, size, hintSize, hint, titleX } = p.label;
+    const line = (words, dx, dy, cls, fontSize) => {
+      const t = el("text", { x: p.cx + x + dx, y: p.cy + dy, class: cls });
       t.textContent = words;
+      t.style.fontSize = `${fontSize}px`;
       return t;
     };
-    const title = line(p.name, y, "loose-name");
-    title.style.fontSize = `${size}px`;
+    p.title = line(p.name, titleX, y, "loose-name", size);
     p.inner.append(
       shape,
-      title,
-      line("drag me", y + gap, "loose-hint"),
-      line("into place!", y + gap + lines, "loose-hint")
+      p.title,
+      ...hint.map((words, i) => line(words, 0, y + gap + i * lines, "loose-hint", hintSize))
     );
     p.group.appendChild(p.inner);
     svg.appendChild(p.group);
