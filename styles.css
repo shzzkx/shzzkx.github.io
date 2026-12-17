@@ -505,10 +505,11 @@ a {
 /* FOR FADED/COLLAPSABLE DESCRIPTION */
 /* ---------- Collapsible description ---------- */
 .desc.collapsible {
-  max-height: 2.7em; /* the first line plus a faded start of the second */
+  max-height: 3.3em; /* the first line plus a faded start of the second */
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, #000 56%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 56%, transparent 100%);
+  /*For the next two lines, change #000 PERCENTAGE to lower number for more gradual fade*/
+  -webkit-mask-image: linear-gradient(to bottom, #000 16%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 16%, transparent 100%);
   transition: max-height 300ms ease;
 }
 .desc.collapsible.open { -webkit-mask-image: none; mask-image: none; }

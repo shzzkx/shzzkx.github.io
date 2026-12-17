@@ -5,7 +5,7 @@
   const CELL = 100;   // one puzzle piece
   const SEED = 12;    // change for a different mix of knobs
   const SNAP = 35;    // how close (in puzzle units) a drop must be to snap
-  const AUTO_FLIP_MS = 10000; // photo auto-advance delay in milliseconds (10000 = 10 seconds)
+  const AUTO_FLIP_MS = 9000; // photo auto-advance delay in milliseconds (10000 = 10 seconds)
 
   const phone = window.matchMedia("(max-width: 860px)").matches;
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -20,15 +20,15 @@
   const PIECES = [
     /* key/name: PIECE_NAME, at: [Y_POS, X_POS], sides: [TOP_KNOB, RIGHT_KNOB, BOTTOM_KNOB, LEFT_KNOB] (1 for knob, -1 for hole) */
     { key: "hobbies", name: "Hobbies", at: [2, 1], sides: [1, 1, -1, -1], color: "var(--s)",
-      start: { x: -0.65, y: 0.85 },  // Hobbies position: change x (left/right) and y (up/down)
+      start: { x: -0.95, y: -0.15 },  // Hobbies position: change x (left/right) and y (up/down)
       angle: -22,                    // Hobbies tilt
       note: "a short note here", text: "Placeholder: what I do for fun and why I enjoy it.", photos: photos() },
-    { key: "art", name: "Art", at: [3, 5], sides: [1, -1, -1, 1], color: "var(--e)",
-      start: { x: 0.75, y: 0.85 },   // Art position: change x (left/right) and y (up/down)
+    { key: "art", name: "Art", at: [3, 4], sides: [1, -1, -1, 1], color: "var(--e)",
+      start: { x: -0.8, y: -0.7 },   // Art position: change x (left/right) and y (up/down)
       angle: 16,                     // Art tilt
       note: "a short note here", text: "Placeholder: what I make and what inspires it.", photos: photos() },
-    { key: "mentoring", name: "Mentoring", at: [5, 2], sides: [1, 1, -1, 1], color: "var(--m)",
-      start: { x: 0.75, y: -0.85 },  // Mentoring position: change x (left/right) and y (up/down)
+    { key: "mentoring", name: "Mentoring", at: [4, 2], sides: [1, 1, -1, 1], color: "var(--m)",
+      start: { x: -0.9, y: 0.25 },  // Mentoring position: change x (left/right) and y (up/down)
       angle: -11,                    // Mentoring tilt
       note: "a short note here", text: "Placeholder: who I mentor and what I've learned from it.", photos: photos() },
   ];
@@ -77,7 +77,7 @@
   const defs = el("defs", {});
   const gradient = el("linearGradient", {
     id: "fade-gradient", gradientUnits: "userSpaceOnUse",
-    x1: -270, y1: 0, x2: 220, y2: 0, // x1: where fade starts, x2: where fade ends
+    x1: -200, y1: 0, x2: 220, y2: 0, // x1: where fade starts, x2: where fade ends, change to adjust gradient
   });
   gradient.append(el("stop", { offset: 0, "stop-color": "black" }), el("stop", { offset: 1, "stop-color": "white" }));
   const area = { x: -900, y: -300, width: 2100, height: 1400 };
@@ -114,7 +114,26 @@
   wrap.appendChild(svg);
   const puzzleBack = make("button", "hero-small puzzle-back", wrap, "← Back");
   const reset = make("button", "hero-small puzzle-reset", wrap, "Reset puzzle");
-  if (phone) svg.setAttribute("viewBox", "105 100 620 620");
+  if (phone) {
+    // Frame the view around all slots and loose pieces, so they're always centred
+    const PAD = 85; // space around the outer pieces: smaller = bigger puzzle
+    const spots = PIECES.flatMap(({ at: [r, c], start }) => {
+      const x = (c + 0.5) * CELL;
+      const y = (r + 0.5) * CELL;
+      return [[x, y], [x + start.x * CELL, y + start.y * CELL]];
+    });
+    const xs = spots.map((s) => s[0]);
+    const ys = spots.map((s) => s[1]);
+    const left = Math.min(...xs) - PAD;
+    const top = Math.min(...ys) - PAD;
+    svg.setAttribute("viewBox",
+      `${left} ${top} ${Math.max(...xs) + PAD - left} ${Math.max(...ys) + PAD - top}`);
+  }
+  if (!phone) {
+    const [row, col] = PIECES[0].at; // Hobbies' slot anchors the view
+    // Raise 580 to shift the puzzle right, or 82 to shift it down
+    svg.setAttribute("viewBox", `${col * CELL - 580} ${row * CELL - 82} 1118 448`);
+  }
 
   // ---------- Memory (lasts until the tab closes) ----------
   let saved = [];
@@ -184,7 +203,8 @@
     p.inner = el("g", {});
     const shape = el("path", { d: p.d });
     shape.style.fill = p.fill;
-    const name = el("text", { x: p.cx, y: p.cy, class: "loose-name" });
+    /* Change ADDITION in y: p.cy + ADDITION to adjust text in moveable pieces; same for x */
+    const name = el("text", { x: p.cx, y: p.cy - 5, class: "loose-name" });
     name.textContent = p.name;
     const hint = el("text", { x: p.cx, y: p.cy + 15, class: "loose-hint" });
     hint.textContent = "drag me into place!";
@@ -273,9 +293,10 @@
       make("figcaption", "", card, photo.caption);
       return card;
     });
+    cards.forEach((card, i) => (card.pose = POSES[i % POSES.length]));
     const arrange = () => cards.forEach((card, i) => {
       card.style.zIndex = cards.length - i;
-      card.style.transform = POSES[i];
+      card.style.transform = card.pose;
     });
     let flipping = false;
     const restart = () => {
@@ -290,10 +311,9 @@
       flipping = true;
       clearTimeout(timer);
       const front = cards[0];
-      const last = POSES[cards.length - 1];
       cards = [...cards.slice(1), front];
       front.animate(
-        [{ transform: POSES[0] }, { transform: "translate(105%, 0) rotate(12deg)" }, { transform: last }],
+        [{ transform: front.pose }, { transform: "translate(105%, 0) rotate(12deg)" }, { transform: front.pose }],
         { duration: time(600), easing: "ease-in-out" });
       setTimeout(() => {
         arrange();
