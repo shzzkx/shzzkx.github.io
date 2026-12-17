@@ -1,41 +1,392 @@
-// Uses el() and piecePath() from script.js
+// Uses el() from script.js
 (() => {
   const svg = document.getElementById("puzzle");
-  const CELL = 100;
+  const hero = svg.closest(".hero");
+  const CELL = 100;   // one puzzle piece
+  const SEED = 12;    // change for a different mix of knobs
+  const SNAP = 35;    // how close (in puzzle units) a drop must be to snap
+  const AUTO_FLIP_MS = 10000; // photo auto-advance delay in milliseconds (10000 = 10 seconds)
 
-  // Empty spaces in the jigsaw, as [row, column]
-  const GAPS = [[1, 2], [2, 4], [3, 2]];
+  const phone = window.matchMedia("(max-width: 860px)").matches;
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const time = (ms) => (calm ? 0 : ms);
 
-  // Tabs and sockets for one cell, matched to its neighbours
-  const flip = (r, c) => ((r + c) % 2 ? 1 : -1);
-  const sides = (r, c) => [flip(r, c), -flip(r, c), flip(r, c), -flip(r, c)];
+  // To add a photo, put its path in src, e.g. { src: "images/paint.jpg", caption: "my first canvas" }
+  const photos = () => [1, 2, 3].map((n) => ({ src: "", caption: `caption ${n}` }));
 
-  // Fade the background from invisible (left) to solid (right)
+  // sides = [top, right, bottom, left]; 1 = knob, -1 = hole
+  // start = distance from the slot, in pieces. x: + is right, - is left. y: + is below, - is above
+  // angle = starting tilt in degrees. + is clockwise, - is counter-clockwise
+  const PIECES = [
+    /* key/name: PIECE_NAME, at: [Y_POS, X_POS], sides: [TOP_KNOB, RIGHT_KNOB, BOTTOM_KNOB, LEFT_KNOB] (1 for knob, -1 for hole) */
+    { key: "hobbies", name: "Hobbies", at: [2, 1], sides: [1, 1, -1, -1], color: "var(--s)",
+      start: { x: -0.65, y: 0.85 },  // Hobbies position: change x (left/right) and y (up/down)
+      angle: -22,                    // Hobbies tilt
+      note: "a short note here", text: "Placeholder: what I do for fun and why I enjoy it.", photos: photos() },
+    { key: "art", name: "Art", at: [3, 5], sides: [1, -1, -1, 1], color: "var(--e)",
+      start: { x: 0.75, y: 0.85 },   // Art position: change x (left/right) and y (up/down)
+      angle: 16,                     // Art tilt
+      note: "a short note here", text: "Placeholder: what I make and what inspires it.", photos: photos() },
+    { key: "mentoring", name: "Mentoring", at: [5, 2], sides: [1, 1, -1, 1], color: "var(--m)",
+      start: { x: 0.75, y: -0.85 },  // Mentoring position: change x (left/right) and y (up/down)
+      angle: -11,                    // Mentoring tilt
+      note: "a short note here", text: "Placeholder: who I mentor and what I've learned from it.", photos: photos() },
+  ];
+
+  // ---------- Jigsaw shapes ----------
+  let state = SEED;
+  const random = () => (state = (state * 16807) % 2147483647) / 2147483647;
+
+  const forced = new Map();
+  PIECES.forEach(({ at: [r, c], sides: [t, rt, b, l] }) => {
+    forced.set(`h,${r},${c}`, t);
+    forced.set(`h,${r + 1},${c}`, -b);
+    forced.set(`v,${r},${c + 1}`, rt);
+    forced.set(`v,${r},${c}`, -l);
+  });
+
+  const KNOB = [
+    [0, 0], [0.12, 0], [0.25, 0], [0.37, 0], [0.44, 0], [0.44, 0.05], [0.41, 0.11],
+    [0.36, 0.18], [0.39, 0.26], [0.5, 0.26], [0.61, 0.26], [0.64, 0.18], [0.59, 0.11],
+    [0.56, 0.05], [0.56, 0], [0.63, 0], [0.75, 0], [0.88, 0], [1, 0],
+  ];
+
+  const edges = new Map();
+  const edge = (type, r, c) => {
+    const id = `${type},${r},${c}`;
+    if (!edges.has(id)) {
+      const sign = forced.get(id) ?? (random() > 0.5 ? 1 : -1);
+      edges.set(id, KNOB.map(([u, v]) => type === "h"
+        ? [(c + u) * CELL, (r - v * sign) * CELL]
+        : [(c + v * sign) * CELL, (r + u) * CELL]));
+    }
+    return edges.get(id);
+  };
+
+  const cellPath = (r, c) => {
+    const loop = [edge("h", r, c), edge("v", r, c + 1),
+      [...edge("h", r + 1, c)].reverse(), [...edge("v", r, c)].reverse()];
+    let d = `M${loop[0][0]}`;
+    loop.forEach((p) => {
+      for (let i = 1; i < p.length; i += 3) d += ` C${p[i]} ${p[i + 1]} ${p[i + 2]}`;
+    });
+    return d + " Z";
+  };
+
+  // ---------- Background ----------
   const defs = el("defs", {});
   const gradient = el("linearGradient", {
-    id: "fade-gradient", gradientUnits: "userSpaceOnUse", x1: 0, y1: 0, x2: 260, y2: 0,
+    id: "fade-gradient", gradientUnits: "userSpaceOnUse",
+    x1: -270, y1: 0, x2: 220, y2: 0, // x1: where fade starts, x2: where fade ends
   });
-  gradient.append(
-    el("stop", { offset: 0, "stop-color": "black" }),
-    el("stop", { offset: 1, "stop-color": "white" })
-  );
-  const area = { x: -100, y: -300, width: 1200, height: 1100 };
+  gradient.append(el("stop", { offset: 0, "stop-color": "black" }), el("stop", { offset: 1, "stop-color": "white" }));
+  const area = { x: -900, y: -300, width: 2100, height: 1400 };
   const mask = el("mask", { id: "fade", maskUnits: "userSpaceOnUse", ...area });
   mask.appendChild(el("rect", { ...area, fill: "url(#fade-gradient)" }));
   defs.append(gradient, mask);
 
   const board = el("g", { mask: "url(#fade)", "aria-hidden": "true" });
-
-  // Draw extra rows and columns so the puzzle runs off the edges
-  for (let r = -2; r <= 6; r++) {
-    for (let c = 0; c <= 8; c++) {
-      if (GAPS.some(([gr, gc]) => gr === r && gc === c)) continue;
-      board.appendChild(el("path", {
-        class: "board-cell",
-        d: piecePath(c * CELL, r * CELL, CELL, CELL, ...sides(r, c)),
-      }));
+  for (let r = -2; r <= 8; r++) {
+    for (let c = -8; c <= 8; c++) {
+      if (PIECES.some((p) => p.at[0] === r && p.at[1] === c)) continue;
+      board.appendChild(el("path", { class: "board-cell", d: cellPath(r, c) }));
     }
   }
-
   svg.append(defs, board);
+
+  // ---------- Page elements ----------
+  const make = (tag, cls, parent, text) => {
+    const node = document.createElement(tag);
+    node.className = cls;
+    if (text) node.textContent = text;
+    if (tag === "button") node.type = "button";
+    parent.appendChild(node);
+    return node;
+  };
+
+  const text = hero.querySelector(".hero-text");
+  const resume = text.querySelector(".resume-btn");
+  const buttons = make("div", "hero-buttons", text);
+  buttons.appendChild(resume);
+  const openBtn = make("button", "resume-btn open-puzzle", buttons, "Open the puzzle");
+
+  const wrap = make("div", "hero-board", hero);
+  wrap.appendChild(svg);
+  const puzzleBack = make("button", "hero-small puzzle-back", wrap, "← Back");
+  const reset = make("button", "hero-small puzzle-reset", wrap, "Reset puzzle");
+  if (phone) svg.setAttribute("viewBox", "105 100 620 620");
+
+  // ---------- Memory (lasts until the tab closes) ----------
+  let saved = [];
+  try { saved = JSON.parse(sessionStorage.getItem("puzzle")) || []; } catch (e) {}
+  const save = () => {
+    try {
+      sessionStorage.setItem("puzzle", JSON.stringify(PIECES.filter((p) => p.placed).map((p) => p.key)));
+    } catch (e) {}
+  };
+
+  // ---------- Loose pieces ----------
+  const draw = (p) =>
+    p.group.setAttribute("transform", `translate(${p.x} ${p.y}) rotate(${p.tilt} ${p.cx} ${p.cy})`);
+
+  // The piece straightens as it gets closer to its slot
+  const move = (p, x, y) => {
+    p.x = x;
+    p.y = y;
+    p.tilt = p.angle * Math.min(1, Math.hypot(x, y) / p.far);
+    draw(p);
+  };
+
+  const setPlaced = (p, on) => {
+    p.placed = on;
+    p.group.classList.toggle("placed", on);
+    p.group.setAttribute("aria-label", on ? `Open ${p.name}` : `${p.name} puzzle piece`);
+    move(p, on ? 0 : p.start.x * CELL, on ? 0 : p.start.y * CELL);
+    save();
+  };
+
+  // Glide into the slot, then open the topic
+  const place = (p) => {
+    const { x, y } = p;
+    const length = time(500);
+    const began = performance.now();
+    p.busy = true;
+    const step = (now) => {
+      const t = length ? Math.max(0, Math.min(1, (now - began) / length)) : 1;
+      const left = (1 - t) ** 3;
+      move(p, x * left, y * left);
+      if (t < 1) return requestAnimationFrame(step);
+      p.busy = false;
+      setPlaced(p, true);
+      setTimeout(() => openTopic(p), time(250));
+    };
+    requestAnimationFrame(step);
+  };
+
+  const toSvg = (x, y) => new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse());
+
+  PIECES.forEach((p) => {
+    const [r, c] = p.at;
+    p.d = cellPath(r, c);
+    p.cx = (c + 0.5) * CELL;
+    p.cy = (r + 0.5) * CELL;
+    p.far = Math.hypot(p.start.x, p.start.y) * CELL;
+    p.fill = `color-mix(in srgb, ${p.color} 45%, var(--card))`;
+
+    const gap = el("path", { class: "gap", d: p.d, "aria-hidden": "true" });
+    gap.style.stroke = p.color;
+    svg.appendChild(gap);
+    p.gap = gap;
+  });
+
+  PIECES.forEach((p) => {
+    p.group = el("g", { class: "loose", role: "button" });
+    p.inner = el("g", {});
+    const shape = el("path", { d: p.d });
+    shape.style.fill = p.fill;
+    const name = el("text", { x: p.cx, y: p.cy, class: "loose-name" });
+    name.textContent = p.name;
+    const hint = el("text", { x: p.cx, y: p.cy + 15, class: "loose-hint" });
+    hint.textContent = "drag me into place!";
+    p.inner.append(shape, name, hint);
+    p.group.appendChild(p.inner);
+    svg.appendChild(p.group);
+    p.shape = shape;
+    setPlaced(p, saved.includes(p.key));
+
+    let grab = null;
+    p.group.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
+    p.group.addEventListener("pointerdown", (e) => {
+      if (p.busy || e.button) return;
+      e.preventDefault();
+      svg.appendChild(p.group); // draw on top
+      p.group.setPointerCapture(e.pointerId);
+      const at = toSvg(e.clientX, e.clientY);
+      grab = { dx: at.x - p.x, dy: at.y - p.y, sx: e.clientX, sy: e.clientY, moved: false };
+    });
+    p.group.addEventListener("pointermove", (e) => {
+      if (!grab || p.placed) return;
+      if (Math.hypot(e.clientX - grab.sx, e.clientY - grab.sy) > 6) grab.moved = true;
+      if (!grab.moved) return;
+      p.gap.classList.add("show");
+      // Keep the piece inside the hero
+      const box = hero.getBoundingClientRect();
+      const min = toSvg(box.left + 40, box.top + 40);
+      const max = toSvg(box.right - 40, box.bottom - 40);
+      const at = toSvg(e.clientX, e.clientY);
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      move(p,
+        clamp(at.x - grab.dx, min.x - p.cx, max.x - p.cx),
+        clamp(at.y - grab.dy, min.y - p.cy, max.y - p.cy));
+    });
+    p.group.addEventListener("pointerup", () => {
+      if (!grab) return;
+      const { moved } = grab;
+      grab = null;
+      p.gap.classList.remove("show");
+      if (p.placed) return openTopic(p);
+      if (!moved || Math.hypot(p.x, p.y) < SNAP) place(p);
+    });
+    p.group.addEventListener("pointercancel", () => {
+      grab = null;
+      p.gap.classList.remove("show");
+    });
+  });
+
+  reset.addEventListener("click", () => PIECES.forEach((p) => !p.busy && setPlaced(p, false)));
+
+  // Wiggle Hobbies once, when the puzzle is first seen
+  /*let wiggled = false;
+  const wiggle = () => {
+    if (wiggled || PIECES[0].placed) return;
+    wiggled = true;
+    PIECES[0].inner.classList.add("wiggle");
+  };*/
+
+  // ---------- Expanded view ----------
+  const topic = make("div", "topic", hero);
+  topic.hidden = true;
+  const bg = make("div", "topic-bg", topic);
+  const big = make("div", "topic-piece", topic);
+  const media = make("div", "topic-media", topic);
+  const back = make("button", "hero-small topic-back", topic, "Back");
+  let current = null;
+  let timer = null;
+
+  const POSES = ["translate(0, 0) rotate(-2deg)", "translate(34px, -22px) rotate(7deg)", "translate(-32px, -14px) rotate(-9deg)"];
+
+  const buildStack = (p) => {
+    media.innerHTML = `<p class="topic-note"></p>
+      <svg class="topic-arrows" viewBox="0 0 320 36" aria-hidden="true">
+        <path d="M70 8Q30 8 30 32M23 24L30 33L36 25M250 8Q290 8 290 32M284 25L290 33L297 24"/></svg>`;
+    media.querySelector(".topic-note").textContent = p.note;
+    const stack = make("div", "stack", media);
+    let cards = p.photos.map((photo) => {
+      const card = make("figure", "photo", stack);
+      if (photo.src) {
+        const img = make("img", "photo-img", card);
+        img.src = photo.src;
+        img.alt = photo.caption;
+      } else {
+        make("div", "photo-img", card, "photo").style.background = p.fill;
+      }
+      make("figcaption", "", card, photo.caption);
+      return card;
+    });
+    const arrange = () => cards.forEach((card, i) => {
+      card.style.zIndex = cards.length - i;
+      card.style.transform = POSES[i];
+    });
+    let flipping = false;
+    const restart = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const hovering = window.matchMedia("(hover: hover)").matches && cards[0].matches(":hover");
+        if (!hovering) flip(); // a hovered photo waits for a click
+      }, AUTO_FLIP_MS);
+    };
+    const flip = () => {
+      if (flipping) return;
+      flipping = true;
+      clearTimeout(timer);
+      const front = cards[0];
+      const last = POSES[cards.length - 1];
+      cards = [...cards.slice(1), front];
+      front.animate(
+        [{ transform: POSES[0] }, { transform: "translate(105%, 0) rotate(12deg)" }, { transform: last }],
+        { duration: time(600), easing: "ease-in-out" });
+      setTimeout(() => {
+        arrange();
+        flipping = false;
+        restart();
+      }, time(300));
+    };
+    cards.forEach((card) => {
+      card.addEventListener("click", flip);
+      card.addEventListener("pointerleave", restart);
+    });
+    arrange();
+    restart();
+  };
+
+  // Where the big piece has to start so it lines up with the small one
+  const fromSlot = (p) => {
+    const a = p.shape.getBoundingClientRect();
+    return () => {
+      const b = big.querySelector("path").getBoundingClientRect();
+      const box = big.getBoundingClientRect();
+      const x = b.left + b.width / 2;
+      const y = b.top + b.height / 2;
+      big.style.transformOrigin = `${x - box.left}px ${y - box.top}px`;
+      return `translate(${a.left + a.width / 2 - x}px, ${a.top + a.height / 2 - y}px) scale(${a.width / b.width})`;
+    };
+  };
+
+  const showTopic = (p) => {
+    const measure = fromSlot(p);
+    current = p;
+    big.innerHTML = `<svg viewBox="${p.cx - 78} ${p.cy - 78} 156 156" aria-hidden="true"><path d="${p.d}"/></svg>
+      <div class="topic-copy"><h2></h2><p></p></div>`;
+    big.querySelector("path").style.fill = p.fill;
+    big.querySelector("h2").textContent = p.name;
+    big.querySelector("p").textContent = p.text;
+    buildStack(p);
+    topic.hidden = false;
+    hero.classList.add("viewing");
+    big.animate([{ transform: measure() }, { transform: "none" }], { duration: time(600), easing: "cubic-bezier(.3,.9,.3,1)" });
+    [bg, media, back].forEach((n) => n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: time(500) }));
+    back.focus({ preventScroll: true });
+  };
+
+  const hideTopic = () => {
+    const p = current;
+    current = null;
+    clearTimeout(timer);
+    hero.classList.remove("viewing");
+    const end = fromSlot(p)();
+    const options = { duration: time(450), easing: "ease-in-out", fill: "forwards" };
+    const anims = [big.animate([{ transform: "none" }, { transform: end }], options),
+      ...[bg, media, back].map((n) => n.animate([{ opacity: 1 }, { opacity: 0 }], options))];
+    anims[0].onfinish = () => {
+      if (!current) topic.hidden = true;
+      anims.forEach((a) => a.cancel());
+    };
+  };
+
+  // ---------- Screens, back button and Escape ----------
+  const setScreen = (open) => {
+    if (!phone) return;
+    hero.classList.toggle("puzzle-open", open);
+    text.inert = open;
+    wrap.inert = !open;
+    if (open) setTimeout(wiggle, time(500));
+  };
+
+  const read = () => history.state?.hero || {};
+
+  function openTopic(p) {
+    if (current) return;
+    history.pushState({ hero: { ...read(), topic: p.key } }, "");
+    showTopic(p);
+  }
+
+  openBtn.addEventListener("click", () => {
+    history.pushState({ hero: { puzzle: true } }, "");
+    setScreen(true);
+  });
+  puzzleBack.addEventListener("click", () => history.back());
+  back.addEventListener("click", () => history.back());
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && (current || read().puzzle)) history.back();
+  });
+  window.addEventListener("popstate", () => {
+    const now = read();
+    if (current && now.topic !== current.key) hideTopic();
+    if (!current && now.topic) showTopic(PIECES.find((p) => p.key === now.topic));
+    setScreen(Boolean(now.puzzle));
+  });
+
+  if (history.state?.hero) history.replaceState(null, "");
+  setScreen(false);
+  if (!phone) setTimeout(wiggle, 900);
 })();

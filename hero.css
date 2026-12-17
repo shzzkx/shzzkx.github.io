@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap");
+
 .hero {
   position: relative;
   overflow: hidden;
@@ -7,70 +9,121 @@
   background: var(--card);
 }
 
-.hero-text {
-  position: relative;
-  z-index: 1;
-  padding: 48px 0 48px clamp(24px, 6vw, 90px);
+.hero-text { position: relative; z-index: 1; padding: 32px 0 32px clamp(24px, 6vw, 90px); }
+.hero .name { margin: 0 0 24px; text-align: left; font-size: clamp(4.5rem, 10.5vw, 9.5rem); }
+.hero-role { margin: 0 0 8px; font-size: 1.25rem; font-weight: 700; }
+.hero-blurb { max-width: 42ch; margin: 0 0 24px; color: var(--muted); font-size: 0.92rem; line-height: 1.6; }
+.hero-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.hero .resume-btn { display: inline-block; border: 0; font-family: inherit; cursor: pointer; }
+.hero .open-puzzle { display: none; }
+
+.hero-board { justify-self: end; width: 100%; max-width: 600px; z-index: 2; pointer-events: none; }
+#puzzle { display: block; width: 100%; overflow: visible; }
+
+.board-cell { fill: var(--surface-2); stroke: var(--card); stroke-width: 3; stroke-linejoin: round; }
+.gap { fill: none; stroke-width: 3; stroke-dasharray: 8 6; opacity: 0; transition: opacity 200ms; }
+.gap.show { opacity: 0.7; }
+
+.loose { pointer-events: auto; cursor: grab; touch-action: none; user-select: none; }
+.loose:active { cursor: grabbing; }
+.loose path { stroke: var(--card); stroke-width: 3; filter: drop-shadow(0 4px 4px rgba(43, 33, 24, 0.22)); }
+.loose text { text-anchor: middle; fill: var(--ink); pointer-events: none; }
+.loose-name { font: 700 18px Fraunces, serif; }
+.loose-hint { font-size: 9px; }
+.loose.placed { cursor: pointer; }
+.loose.placed path { filter: none; }
+.loose.placed .loose-hint { display: none; }
+
+.wiggle { transform-box: fill-box; transform-origin: center; animation: wiggle 900ms ease-in-out 1; }
+@keyframes wiggle {
+  20% { transform: rotate(-9deg); }
+  40% { transform: rotate(8deg); }
+  60% { transform: rotate(-5deg); }
+  80% { transform: rotate(3deg); }
 }
 
-.hero .name {
-  margin: 0 0 24px;
-  text-align: left;
-  font-size: clamp(3.5rem, 9vw, 8rem);
+.hero-small {
+  pointer-events: auto;
+  position: absolute;
+  z-index: 3;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--pink);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
 }
+.puzzle-reset, .topic-back { right: 16px; bottom: 16px; }
+.puzzle-back { display: none; left: 16px; top: 16px; }
 
-.hero-role {
-  margin: 0 0 8px;
-  font-size: 1.25rem;
-  font-weight: 700;
+/* ---------- Expanded view ---------- */
+.topic {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  justify-items: center;
 }
+.topic[hidden] { display: none; }
+.topic-bg { position: absolute; inset: 0; background: var(--card); }
+.topic-piece { position: relative; z-index: 1; width: min(100%, 480px); aspect-ratio: 1; }
+.topic-piece svg { width: 100%; height: 100%; overflow: visible; }
+.topic-copy {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 46%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: var(--ink);
+}
+.topic-copy h2 { margin: 0 0 8px; font: 700 clamp(1.4rem, 2.8vw, 2.4rem) Fraunces, serif; }
+.topic-copy p { margin: 0; font-size: clamp(0.8rem, 1.2vw, 1rem); line-height: 1.5; }
 
-.hero-blurb {
-  max-width: 42ch;
-  margin: 0 0 24px;
-  color: var(--muted);
-  line-height: 1.6;
-}
+.topic-media { position: relative; width: min(80%, 360px); text-align: center; }
+.topic-note { margin: 0; font: 600 1.5rem Caveat, cursive; color: var(--muted); }
+.topic-arrows { display: block; width: 100%; fill: none; stroke: var(--muted); stroke-width: 1.5; }
 
-.hero .resume-btn {
-  display: inline-block;
+.stack { display: grid; width: 80%; margin: 24px auto 0; }
+.photo {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding: 10px 10px 0;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(43, 33, 24, 0.22);
+  cursor: pointer;
+  user-select: none;
 }
-
-#puzzle {
-  display: block;
-  justify-self: end;
-  width: 100%;
-  max-width: 640px;
-  overflow: visible; /* lets the background bleed to the hero's edges */
-}
-
-.board-cell {
-  fill: var(--surface-2);
-  stroke: var(--card);
-  stroke-width: 3;
-  stroke-linejoin: round;
-}
+.photo-img { display: grid; place-items: center; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.photo figcaption { height: 56px; line-height: 56px; overflow: hidden; white-space: nowrap; font: 600 1.4rem/56px Caveat, cursive; color: #2b2118; }
 
 @media (max-width: 860px) {
-  .hero {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  .hero-text, .hero-board { grid-area: 1 / 1; transition: transform 500ms ease, visibility 500ms; }
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero-text { padding: 48px 24px; text-align: center; }
+  .hero .name { text-align: center; }
+  .hero-blurb { margin-inline: auto; }
+  .hero-buttons { justify-content: center; }
+  .hero .open-puzzle { display: inline-block; }
 
-  .hero-text {
-    padding: 48px 24px 16px;
-    text-align: center;
-  }
+  .hero-board { position: relative; align-self: stretch; max-width: none; overflow: hidden; transform: translateX(100%); visibility: hidden; }
+  #puzzle { position: absolute; inset: 0; height: 100%; }
+  .puzzle-back { display: block; }
+  .puzzle-open .hero-text { transform: translateX(-100%); visibility: hidden; }
+  .puzzle-open .hero-board { transform: none; visibility: visible; }
 
-  .hero .name {
-    text-align: center;
-  }
+  /* An open topic replaces the screen, so the hero can grow to fit it */
+  .hero.viewing > .hero-text, .hero.viewing > .hero-board { display: none; }
+  .hero.viewing .topic { position: relative; }
+  .topic { grid-template-columns: minmax(0, 1fr); padding: 16px 0 72px; }
+  .topic-piece { width: min(100%, 420px); }
+}
 
-  .hero-blurb {
-    margin-inline: auto;
-  }
-
-  #puzzle {
-    justify-self: center;
-    overflow: hidden;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .hero-text, .hero-board, .gap { transition: none !important; }
+  .wiggle { animation: none; }
 }
