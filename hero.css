@@ -29,7 +29,7 @@
 .loose:active { cursor: grabbing; }
 .loose path { stroke: var(--card); stroke-width: 3; filter: drop-shadow(0 4px 4px rgba(43, 33, 24, 0.22)); }
 .loose text { text-anchor: middle; fill: var(--ink); pointer-events: none; }
-.loose-name { font: 700 18px Fraunces, serif; }
+.loose-name { font: 700 16px Fraunces, serif; }
 .loose-hint { font-size: 9px; }
 .loose.placed { cursor: pointer; }
 .loose.placed path { filter: none; }

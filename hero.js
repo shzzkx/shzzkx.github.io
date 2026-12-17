@@ -19,17 +19,21 @@
   // angle = starting tilt in degrees. + is clockwise, - is counter-clockwise
   const PIECES = [
     /* key/name: PIECE_NAME, at: [Y_POS, X_POS], sides: [TOP_KNOB, RIGHT_KNOB, BOTTOM_KNOB, LEFT_KNOB] (1 for knob, -1 for hole) */
+    /* Change label: {y: OFFSET} to adjust text in moveable pieces; same for x */
     { key: "hobbies", name: "Hobbies", at: [2, 1], sides: [1, 1, -1, -1], color: "var(--s)",
       start: { x: -0.95, y: -0.15 },  // Hobbies position: change x (left/right) and y (up/down)
       angle: -22,                    // Hobbies tilt
+      label: { x: 10, y: -4, gap: 14, lines: 10, size: 16 },   // Text placement
       note: "a short note here", text: "Placeholder: what I do for fun and why I enjoy it.", photos: photos() },
     { key: "art", name: "Art", at: [3, 4], sides: [1, -1, -1, 1], color: "var(--e)",
       start: { x: -0.8, y: -0.7 },   // Art position: change x (left/right) and y (up/down)
       angle: 16,                     // Art tilt
+      label: { x: -10, y: -4, gap: 14, lines: 10, size: 16 },  // Text placement
       note: "a short note here", text: "Placeholder: what I make and what inspires it.", photos: photos() },
     { key: "mentoring", name: "Mentoring", at: [4, 2], sides: [1, 1, -1, 1], color: "var(--m)",
       start: { x: -0.9, y: 0.25 },  // Mentoring position: change x (left/right) and y (up/down)
       angle: -11,                    // Mentoring tilt
+      label: { x: 0, y: -4, gap: 14, lines: 10, size: 16 },    // Text placement
       note: "a short note here", text: "Placeholder: who I mentor and what I've learned from it.", photos: photos() },
   ];
 
@@ -190,7 +194,7 @@
     p.cx = (c + 0.5) * CELL;
     p.cy = (r + 0.5) * CELL;
     p.far = Math.hypot(p.start.x, p.start.y) * CELL;
-    p.fill = `color-mix(in srgb, ${p.color} 45%, var(--card))`;
+    p.fill = p.color;
 
     const gap = el("path", { class: "gap", d: p.d, "aria-hidden": "true" });
     gap.style.stroke = p.color;
@@ -203,12 +207,21 @@
     p.inner = el("g", {});
     const shape = el("path", { d: p.d });
     shape.style.fill = p.fill;
-    /* Change ADDITION in y: p.cy + ADDITION to adjust text in moveable pieces; same for x */
-    const name = el("text", { x: p.cx, y: p.cy - 5, class: "loose-name" });
-    name.textContent = p.name;
-    const hint = el("text", { x: p.cx, y: p.cy + 15, class: "loose-hint" });
-    hint.textContent = "drag me into place!";
-    p.inner.append(shape, name, hint);
+    // Text position comes from each piece's "label" settings in PIECES
+    const { x, y, gap, lines, size } = p.label;
+    const line = (words, dy, cls) => {
+      const t = el("text", { x: p.cx + x, y: p.cy + dy, class: cls });
+      t.textContent = words;
+      return t;
+    };
+    const title = line(p.name, y, "loose-name");
+    title.style.fontSize = `${size}px`;
+    p.inner.append(
+      shape,
+      title,
+      line("drag me", y + gap, "loose-hint"),
+      line("into place!", y + gap + lines, "loose-hint")
+    );
     p.group.appendChild(p.inner);
     svg.appendChild(p.group);
     p.shape = shape;

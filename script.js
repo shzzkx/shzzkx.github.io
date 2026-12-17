@@ -75,7 +75,7 @@ pieces.forEach((piece, i) => {
 
   const d = piecePath(x, y, W, H, ...e, horizontal ? 0.5 : undefined);
   const body = el("path", { d });
-  body.style.fill = piece.fill;
+  body.style.fill = `color-mix(in srgb, ${piece.fill} 100%, black)`; /* Change PERCENTAGE black to change puzzle nav colors (lower = darker)*/
   const ring = el("path", { d, class: "ring" });
   ring.style.stroke = piece.border;
 

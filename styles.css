@@ -1,7 +1,7 @@
 /* Retro teal */
 :root {
-  --surface: #f6f3dc;
-  --surface-2: #ece8c8;
+  --surface: #fcfaee;   /* page background, now the same as the header */
+  --surface-2: #ece8c8; /* jigsaw and contact section */
   --card: #fcfaee;
   --ink: #2b2118;
   --muted: #6a5b49;
@@ -11,19 +11,21 @@
   --nav-hover: #3e2e21;
   --on-nav: #ffffff;
 
-  --s: #1f9295;
-  --s-ink: #1e1208;
-  --e: #e3ad43;
-  --e-ink: #1e1208;
-  --m: #cc4618;
-  --m-ink: #ffffff;
+  /* Pale colors, matching the moveable pieces */
+  --s: #99cbc6;         /* software / Hobbies */
+  --e: #f1d7a1;         /* electronics / Art */
+  --m: #e6a98e;         /* mechanical / Mentoring */
+  --s-ink: #2b2118;
+  --e-ink: #2b2118;
+  --m-ink: #2b2118;
   --a: #503d2d;
   --a-ink: #f6f3dc;
   --pink: #e6e0b4;
 
-  --s-edge: #0f5c5e;
-  --e-edge: #9a6b10;
-  --m-edge: #8a2f0e;
+  /* Darker borders for the selected nav piece */
+  --s-edge: #4f9a96;
+  --e-edge: #c99f48;
+  --m-edge: #bd6f52;
   --a-edge: #2a1f16;
 }
 
