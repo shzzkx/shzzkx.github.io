@@ -1,7 +1,8 @@
 /* Retro teal */
 :root {
   --surface: #fcfaee;   /* page background, now the same as the header */
-  --surface-2: #ece8c8; /* jigsaw and contact section */
+  --surface-2: #ece8c8; /* jigsaw grid */
+  --surface-3: #efebd3; /* contact section */
   --card: #fcfaee;
   --ink: #2b2118;
   --muted: #6a5b49;
@@ -322,6 +323,11 @@ a {
   pointer-events: none;
 }
 
+/* Brighter puzzlenav colors: raise saturate to make them pop more */
+.piece path:first-child {
+  filter: saturate(1.04) brightness(1.04); /* keep these matching the .disc span rule */
+}
+
 .results-head {
   display: flex;
   align-items: baseline;
@@ -438,7 +444,8 @@ a {
 .discs span {
   padding: 4px 10px;
   border-radius: 6px;
-  background: var(--c);
+  background: color-mix(in srgb, var(--c) 100%, black); /* Change PERCENTAGE black to change discipline label colors (lower = darker)*/
+  filter: saturate(1.04) brightness(1.04); /* keep these matching the .piece path:first-child rule */
   color: var(--ci);
   font-size: 0.74rem;
   font-weight: 700;
@@ -569,7 +576,7 @@ a {
   grid-template-columns: 1fr 1fr;
   gap: clamp(32px, 6vw, 90px);
   padding: clamp(44px, 6vw, 80px);
-  background: var(--surface-2);
+  background: var(--surface-3);
   color: var(--ink);
   border-top: 1px solid var(--line);
   /*border-radius: 0 0 22px 22px;*/

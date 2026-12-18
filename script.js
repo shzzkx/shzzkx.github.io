@@ -90,11 +90,11 @@ pieces.forEach((piece, i) => {
   nav.appendChild(group);
   piece.group = group;
 
-  group.addEventListener("click", () => select(piece));
+  group.addEventListener("click", () => select(piece, false, true));
   group.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      select(piece);
+      select(piece, false, true);
     } else if (e.key === "ArrowDown" || e.key === "ArrowRight") {
       e.preventDefault();
       select(pieces[(i + 1) % pieces.length], true);
@@ -105,7 +105,7 @@ pieces.forEach((piece, i) => {
   });
 });
 
-function select(piece, moveFocus = false) {
+function select(piece, moveFocus = false, scroll = false) {
   const hadFocus = moveFocus || nav.contains(document.activeElement);
 
   // Move the chosen piece to the end so it is drawn on top of its neighbours,
@@ -133,6 +133,7 @@ function select(piece, moveFocus = false) {
 
   title.textContent = piece.heading;
   countLabel.textContent = plural(shown);
+  if (scroll) document.getElementById("projects").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 select(pieces[0]);

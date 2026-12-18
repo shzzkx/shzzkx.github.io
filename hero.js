@@ -5,7 +5,7 @@
   const CELL = 100;   // one puzzle piece
   const SEED = 12;    // change for a different mix of knobs
   const SNAP = 35;    // how close (in puzzle units) a drop must be to snap
-  const AUTO_FLIP_MS = 9000; // photo auto-advance delay in milliseconds (10000 = 10 seconds)
+  const AUTO_FLIP_MS = 7000; // photo auto-advance delay in milliseconds (1000 = 1 second)
 
   const phone = window.matchMedia("(max-width: 860px)").matches;
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -33,7 +33,12 @@
         title: { x: 0, y: -29, size: "clamp(1.4rem, 2.8vw, 2.4rem)" },
         body:  { x: 15, y: -29, size: "clamp(0.8rem, 1.2vw, 1rem)", width: "95%" },
       },
-      note: "a short note here", text: "Outside of engineering, I enjoy reading novels, especially modern classics. I also bike and play soccer in the summer.", photos: photos() },
+      note: "some of my hobbies", text: "Outside of engineering, I enjoy reading novels, especially modern classics. I also bike and play soccer in the summer.", 
+    photos: [
+      { src: "images/header/reading.jpg", caption: "local library" },
+      { src: "images/header/biking.jpg", caption: "biking route" },
+      { src: "images/header/soccer-field.jpg", caption: "afternoon match" },
+    ], },
     { key: "art", name: "Art", at: [3, 4], sides: [1, -1, -1, 1], color: "var(--e)",
       start: { x: -0.8, y: -0.7 },   // Art position: change x (left/right) and y (up/down)
       angle: 16,                     // Art tilt
@@ -46,7 +51,12 @@
         title: { x: 0, y: -25, size: "clamp(1.4rem, 2.8vw, 2.4rem)" },
         body:  { x: 0, y: -25, size: "clamp(0.8rem, 1.2vw, 1rem)", width: "100%" },
       },
-      note: "some art I've made", text: "I like making pipe cleaner flowers, drawing, and building structures from popsicle sticks.", photos: photos() },
+      note: "some art I've made", text: "I like making pipe cleaner flowers, drawing, and building structures from popsicle sticks.", 
+      photos: [
+        { src: "images/header/flowers.jpg", caption: "flower collection" },
+        { src: "images/header/drawings.jpg", caption: "drawings" },
+        { src: "images/header/ferris-wheel.jpg", caption: "ferris wheel" },
+      ], },
     { key: "mentoring", name: "Mentoring", at: [4, 2], sides: [1, 1, -1, 1], color: "var(--m)",
       start: { x: -0.9, y: 0.25 },  // Mentoring position: change x (left/right) and y (up/down)
       angle: -11,                    // Mentoring tilt
@@ -59,7 +69,11 @@
         title: { x: 0, y: -38, size: "clamp(1.4rem, 2.8vw, 2.4rem)" },
         body:  { x: 0, y: -35, size: "clamp(0.8rem, 1.2vw, 1rem)", width: "100%" },
       },
-      note: "a short note here", text: "I've mentored FIRST LEGO League robotics teams for the last two years. It's very fun to help students start on the same journey I'm now on myself.", photos: photos() },
+      note: "team robot photos", text: "I've mentored FIRST LEGO League robotics teams for the last two years. It's very fun to help students start on the same journey I'm now on myself.", 
+      photos: [
+        { src: "images/header/robot.jpg", caption: "my team's robot" },
+        { src: "images/header/robotic-claw.jpg", caption: "my team's robotic claw project" },
+      ], },
   ];
 
   // ---------- Jigsaw shapes ----------
