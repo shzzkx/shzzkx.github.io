@@ -23,6 +23,20 @@
   --a-ink: #f6f3dc;
   --pink: #e6e0b4;
 
+    /* Puzzle nav and project labels: brighter than hero pieces
+  --s-nav: #6FC3BE;
+  --e-nav: #FFD36B;
+  --m-nav: #F28C6B;
+  --s-nav-edge: #3f8f8a;
+  --e-nav-edge: #c99a1f;
+  --m-nav-edge: #b8583a;*/
+  /*Puzzle nav same color as hero pieces*/
+  --s-nav: #99cbc6;
+  --e-nav: #f1d7a1;
+  --m-nav: #e6a98e;
+  --s-nav-edge: #4f9a96;
+  --e-nav-edge: #c99f48;
+  --m-nav-edge: #bd6f52;
   /* Darker borders for the selected nav piece */
   --s-edge: #4f9a96;
   --e-edge: #c99f48;
@@ -30,20 +44,9 @@
   --a-edge: #2a1f16;
 }
 
-.software {
-  --c: var(--s);
-  --ci: var(--s-ink);
-}
-
-.electronics {
-  --c: var(--e);
-  --ci: var(--e-ink);
-}
-
-.mechanical {
-  --c: var(--m);
-  --ci: var(--m-ink);
-}
+.software { --c: var(--s-nav); --ci: var(--s-ink); }
+.electronics { --c: var(--e-nav); --ci: var(--e-ink); }
+.mechanical { --c: var(--m-nav); --ci: var(--m-ink); }
 
 /* ---------- Base ---------- */
 
@@ -323,10 +326,6 @@ a {
   pointer-events: none;
 }
 
-/* Brighter puzzlenav colors: raise saturate to make them pop more */
-.piece path:first-child {
-  filter: saturate(1.04) brightness(1.04); /* keep these matching the .disc span rule */
-}
 
 .results-head {
   display: flex;
@@ -395,6 +394,24 @@ a {
   object-position: left;
 }
 
+/* Crops the black bars off the sides */
+.gallery img.crop-sides {
+  aspect-ratio: 0.95 / 1; /* width / height of the visible part: raise to show more of the sides, lower to crop more */
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+@media (max-width: 700px) {
+  .gallery img.crop-sides {
+    height: 240px;
+    max-width: 88%;
+    aspect-ratio: 0.95 / 1;
+    object-fit: cover;
+  }
+}
+
+.gallery img.shift-right { object-position: 0% center; } /* above 50% shows more of the right side of the image, below 50% more of the left */
+
 /* Portrait GIFs keep their natural shape: never cropped, no blank space */
 .proj img.portrait { object-fit: contain; }
 .gallery img.portrait { flex-shrink: 0; }
@@ -445,7 +462,6 @@ a {
   padding: 4px 10px;
   border-radius: 6px;
   background: color-mix(in srgb, var(--c) 100%, black); /* Change PERCENTAGE black to change discipline label colors (lower = darker)*/
-  filter: saturate(1.04) brightness(1.04); /* keep these matching the .piece path:first-child rule */
   color: var(--ci);
   font-size: 0.74rem;
   font-weight: 700;

@@ -41,9 +41,9 @@ const countLabel = document.getElementById("results-count");
 // values on the side they share, so each tab fits the socket below or above it.
 const pieces = [
   { key: "all", label: "All", edges: [0, 0, 1, 0], fill: "var(--a)", ink: "var(--a-ink)", border: "var(--a-edge)", heading: "All projects" },
-  { key: "software", label: "Software", edges: [-1, 0, -1, 0], fill: "var(--s)", ink: "var(--s-ink)", border: "var(--s-edge)", heading: "Software projects" },
-  { key: "electronics", label: "Electronics", edges: [1, 0, 1, 0], fill: "var(--e)", ink: "var(--e-ink)", border: "var(--e-edge)", heading: "Electronics projects" },
-  { key: "mechanical", label: "Mechanical", edges: [-1, 0, 0, 0], fill: "var(--m)", ink: "var(--m-ink)", border: "var(--m-edge)", heading: "Mechanical projects" },
+  { key: "software", label: "Software", edges: [-1, 0, -1, 0], fill: "var(--s-nav)", ink: "var(--s-ink)", border: "var(--s-nav-edge)", heading: "Software projects" },
+  { key: "electronics", label: "Electronics", edges: [1, 0, 1, 0], fill: "var(--e-nav)", ink: "var(--e-ink)", border: "var(--e-nav-edge)", heading: "Electronics projects" },
+  { key: "mechanical", label: "Mechanical", edges: [-1, 0, 0, 0], fill: "var(--m-nav)", ink: "var(--m-ink)", border: "var(--m-nav-edge)", heading: "Mechanical projects" },
 ];
 
 const horizontal = window.matchMedia("(max-width: 860px)").matches;
